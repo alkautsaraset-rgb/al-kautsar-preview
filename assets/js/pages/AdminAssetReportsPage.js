@@ -28,6 +28,49 @@ function countBy(items, getLabel) {
   }, {});
 }
 
+function categoryLabel(asset, categories) {
+  const category = categories.find((item) =>
+    String(item.category_id ?? "") === String(asset.category_id ?? "")
+  );
+  return category?.category_name || category?.name || "Tanpa kategori";
+}
+
+function csvCell(value) {
+  let text = String(value ?? "");
+  // Cegah isi sel yang diawali formula saat dibuka di aplikasi spreadsheet.
+  if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function downloadAssetsCsv(assets, categories) {
+  const headers = [
+    "Kode Aset", "Nama Aset", "Kategori", "Lokasi", "Kondisi",
+    "Tanggal Perolehan", "Status Tanggal", "Nilai Saat Ini", "Keterangan"
+  ];
+  const rows = assets.map((asset) => [
+    asset.asset_code,
+    asset.asset_name || asset.name,
+    categoryLabel(asset, categories),
+    asset.location,
+    asset.condition,
+    asset.acquisition_date,
+    asset.acquisition_date_status,
+    getAssetValue(asset),
+    asset.description
+  ]);
+  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  const date = new Date().toISOString().slice(0, 10);
+  anchor.href = url;
+  anchor.download = `laporan-aset-al-kautsar-${date}.csv`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
 export async function renderAdminAssetReportsPage() {
   const content = document.getElementById("app-content");
   if (!content) return;
@@ -67,6 +110,9 @@ export async function renderAdminAssetReportsPage() {
         value: matchingAssets.reduce((sum, asset) => sum + getAssetValue(asset), 0)
       };
     });
+    const reportDate = new Date().toLocaleString("id-ID", {
+      dateStyle: "long", timeStyle: "short"
+    });
 
     content.innerHTML = `
       <section class="page-heading">
@@ -75,10 +121,15 @@ export async function renderAdminAssetReportsPage() {
         <p>Ringkasan jumlah, kondisi, kategori, dan nilai aset Masjid Al-Kautsar.</p>
       </section>
 
+      <div class="asset-report__actions" aria-label="Unduh laporan">
+        <button class="button button--outline" id="report-export-csv" type="button">Unduh Excel (CSV)</button>
+        <button class="button button--primary" id="report-print-pdf" type="button">Cetak / Simpan PDF</button>
+      </div>
+
       <section class="asset-report" aria-label="Laporan aset">
         <div class="asset-report__meta">
           <span>Laporan diperbarui</span>
-          <strong>${escapeHtml(new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" }))}</strong>
+          <strong>${escapeHtml(reportDate)}</strong>
         </div>
 
         <div class="asset-report__metrics">
@@ -142,6 +193,12 @@ export async function renderAdminAssetReportsPage() {
       </section>
     `;
 
+    content.querySelector("#report-export-csv")?.addEventListener("click", () => {
+      downloadAssetsCsv(assets, categories);
+    });
+    content.querySelector("#report-print-pdf")?.addEventListener("click", () => {
+      window.print();
+    });
     content.querySelector("#report-back-dashboard")?.addEventListener("click", () => {
       window.dispatchEvent(new CustomEvent("alkautsar:show-dashboard"));
     });
