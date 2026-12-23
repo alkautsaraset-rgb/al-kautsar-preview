@@ -1,5 +1,6 @@
 /* Laporan Aset Admin */
 .asset-report{display:grid;gap:18px}
+.asset-report__actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:-8px 0 18px}
 .asset-report__meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 15px;border:1px solid var(--color-border);border-radius:12px;background:#fff;color:var(--color-muted);font-size:.82rem}
 .asset-report__meta strong{color:#334155;font-weight:650}
 .asset-report__metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -28,3 +29,19 @@
 .asset-report__footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;border:1px solid var(--color-border);border-radius:14px;background:#fff}
 .asset-report__footer p{max-width:680px;margin:0;color:var(--color-muted);font-size:.82rem;line-height:1.55}
 @media(max-width:700px){.asset-report__metrics{grid-template-columns:1fr}.asset-report__panel{padding:17px}.asset-report__table{font-size:.8rem}}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  body{background:#fff!important;color:#111!important}
+  .site-header,.site-footer,.asset-report__actions,#report-back-dashboard{display:none!important}
+  .site-main{width:100%!important;margin:0!important;padding:0!important}
+  .page-heading{margin:0 0 14px!important}
+  .page-heading h1{font-size:20pt!important}
+  .page-heading p{font-size:9pt!important}
+  .asset-report{gap:10px}
+  .asset-report__meta,.asset-report__metric,.asset-report__panel,.asset-report__footer{break-inside:avoid;box-shadow:none!important}
+  .asset-report__metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .asset-report__metric,.asset-report__panel{padding:12px}
+  .asset-report__sections{gap:10px}
+  .asset-report__table th,.asset-report__table td{padding:7px 6px;font-size:8pt}
+  .asset-report__footer p{font-size:8pt}
+}
