@@ -83,17 +83,21 @@ export async function renderAssetsPage() {
   try {
     const data = await getInventoryData();
     const { categories, assets } = data;
-    const state = { search: "", category: "all" };
+    const state = { search: "", category: "all", condition: "all", location: "all" };
+    const conditions = [...new Set(assets.map((asset) => String(asset.condition || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
+    const locations = [...new Set(assets.map((asset) => String(asset.location || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
 
     const renderList = () => {
       const query = state.search.trim().toLocaleLowerCase("id");
       const filtered = assets.filter((asset) => {
         const matchesCategory = state.category === "all" ||
           String(asset.category_id) === String(state.category);
+        const matchesCondition = state.condition === "all" || String(asset.condition || "") === state.condition;
+        const matchesLocation = state.location === "all" || String(asset.location || "") === state.location;
         const searchable = [
-          asset.asset_name, asset.name, asset.asset_code, asset.location
+          asset.asset_name, asset.name, asset.asset_code, asset.location, asset.description
         ].filter(Boolean).join(" ").toLocaleLowerCase("id");
-        return matchesCategory && searchable.includes(query);
+        return matchesCategory && matchesCondition && matchesLocation && searchable.includes(query);
       });
 
       const listMarkup = filtered.length
@@ -128,7 +132,7 @@ export async function renderAssetsPage() {
             <p>${filtered.length} aset ditampilkan</p>
           </div>
         </div>
-        ${renderAssetFilters(categories, state.category, state.search)}
+        ${renderAssetFilters(categories, state.category, state.search, conditions, state.condition, locations, state.location)}
         <div id="asset-results">${listMarkup}</div>
       `;
 
@@ -143,6 +147,24 @@ export async function renderAssetsPage() {
 
       panel.querySelector("#category-filter")?.addEventListener("change", (event) => {
         state.category = event.target.value;
+        renderList();
+      });
+
+      panel.querySelector("#condition-filter")?.addEventListener("change", (event) => {
+        state.condition = event.target.value;
+        renderList();
+      });
+
+      panel.querySelector("#location-filter")?.addEventListener("change", (event) => {
+        state.location = event.target.value;
+        renderList();
+      });
+
+      panel.querySelector("#reset-asset-filters")?.addEventListener("click", () => {
+        state.search = "";
+        state.category = "all";
+        state.condition = "all";
+        state.location = "all";
         renderList();
       });
 
