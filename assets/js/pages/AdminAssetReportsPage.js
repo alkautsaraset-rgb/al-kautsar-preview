@@ -35,40 +35,69 @@ function categoryLabel(asset, categories) {
   return category?.category_name || category?.name || "Tanpa kategori";
 }
 
-function csvCell(value) {
-  let text = String(value ?? "");
-  // Cegah isi sel yang diawali formula saat dibuka di aplikasi spreadsheet.
-  if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
-  return '"' + text.replace(/"/g, '""') + '"';
+function safeSpreadsheetText(value) {
+  const text = String(value ?? "");
+  // Pastikan nilai dari data aset tidak ditafsirkan sebagai formula Excel.
+  return /^[=+@\\-\\t\\r]/.test(text) ? "'" + text : text;
 }
 
-function downloadAssetsCsv(assets, categories) {
+function downloadAssetsXlsx(assets, categories) {
+  const XLSX = window.XLSX;
+  if (!XLSX) {
+    alert("Komponen ekspor Excel belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.");
+    return;
+  }
+
   const headers = [
     "Kode Aset", "Nama Aset", "Kategori", "Lokasi", "Kondisi",
     "Tanggal Perolehan", "Status Tanggal", "Nilai Saat Ini", "Keterangan"
   ];
   const rows = assets.map((asset) => [
-    asset.asset_code,
-    asset.asset_name || asset.name,
-    categoryLabel(asset, categories),
-    asset.location,
-    asset.condition,
-    asset.acquisition_date,
-    asset.acquisition_date_status,
+    safeSpreadsheetText(asset.asset_code),
+    safeSpreadsheetText(asset.asset_name || asset.name),
+    safeSpreadsheetText(categoryLabel(asset, categories)),
+    safeSpreadsheetText(asset.location),
+    safeSpreadsheetText(asset.condition),
+    safeSpreadsheetText(asset.acquisition_date),
+    safeSpreadsheetText(asset.acquisition_date_status),
     getAssetValue(asset),
-    asset.description
+    safeSpreadsheetText(asset.description)
   ]);
-  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
-  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
+
+  const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  // Lebar mengikuti satuan lebar karakter Excel. A dan E memakai lebar normal Excel.
+  worksheet["!cols"] = [
+    { wch: 8.43 },
+    { wch: 18.00 },
+    { wch: 20.44 },
+    { wch: 20.44 },
+    { wch: 8.43 },
+    { wch: 16.67 },
+    { wch: 13.00 },
+    { wch: 20.44 },
+    { wch: 32.56 }
+  ];
+
+  const range = XLSX.utils.decode_range(worksheet["!ref"]);
+  for (let row = range.s.r; row <= range.e.r; row += 1) {
+    for (let col = range.s.c; col <= range.e.c; col += 1) {
+      const address = XLSX.utils.encode_cell({ r: row, c: col });
+      const cell = worksheet[address];
+      if (!cell) continue;
+      cell.s = {
+        alignment: {
+          vertical: "top",
+          wrapText: col === 3 || col === 8
+        },
+        ...(row === 0 ? { font: { bold: true } } : {})
+      };
+    }
+  }
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Aset");
   const date = new Date().toISOString().slice(0, 10);
-  anchor.href = url;
-  anchor.download = `laporan-aset-al-kautsar-${date}.csv`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
+  XLSX.writeFile(workbook, `laporan-aset-al-kautsar-${date}.xlsx`);
 }
 
 export async function renderAdminAssetReportsPage() {
@@ -122,7 +151,7 @@ export async function renderAdminAssetReportsPage() {
       </section>
 
       <div class="asset-report__actions" aria-label="Unduh laporan">
-        <button class="button button--outline" id="report-export-csv" type="button">Unduh Excel (CSV)</button>
+        <button class="button button--outline" id="report-export-csv" type="button">Unduh Excel (.xlsx)</button>
         <button class="button button--primary" id="report-print-pdf" type="button">Cetak / Simpan PDF</button>
       </div>
 
@@ -194,7 +223,7 @@ export async function renderAdminAssetReportsPage() {
     `;
 
     content.querySelector("#report-export-csv")?.addEventListener("click", () => {
-      downloadAssetsCsv(assets, categories);
+      downloadAssetsXlsx(assets, categories);
     });
     content.querySelector("#report-print-pdf")?.addEventListener("click", () => {
       window.print();
