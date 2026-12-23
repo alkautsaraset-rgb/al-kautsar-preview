@@ -1,0 +1,30 @@
+/* Laporan Aset Admin */
+.asset-report{display:grid;gap:18px}
+.asset-report__meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 15px;border:1px solid var(--color-border);border-radius:12px;background:#fff;color:var(--color-muted);font-size:.82rem}
+.asset-report__meta strong{color:#334155;font-weight:650}
+.asset-report__metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.asset-report__metric{display:grid;align-content:start;gap:9px;min-width:0;padding:21px;border:1px solid #e1ebe3;border-radius:16px;background:#edf5ef}
+.asset-report__metric:nth-child(2){border-color:#eee7d3;background:#faf6e9}
+.asset-report__metric span{color:var(--color-muted);font-size:.84rem}
+.asset-report__metric strong{color:var(--color-primary);font-size:clamp(1.25rem,3vw,1.8rem);overflow-wrap:anywhere}
+.asset-report__metric small{color:var(--color-muted);font-size:.76rem;line-height:1.45}
+.asset-report__sections{display:grid;gap:16px}
+.asset-report__panel{min-width:0;padding:21px;border:1px solid var(--color-border);border-radius:16px;background:#fff}
+.asset-report__panel-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:14px;border-bottom:1px solid #eef0ee}
+.asset-report__panel-heading h2{margin:0;color:var(--color-primary-dark);font-size:1.05rem}
+.asset-report__panel-heading span{color:var(--color-muted);font-size:.78rem}
+.asset-report__list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.asset-report__list li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #eef0ee;font-size:.88rem}
+.asset-report__list li:last-child{border-bottom:0}
+.asset-report__list strong{color:var(--color-primary);font-variant-numeric:tabular-nums}
+.asset-report__empty{margin:16px 0 2px;color:var(--color-muted);font-size:.88rem}
+.asset-report__table-wrap{width:100%;overflow-x:auto}
+.asset-report__table{width:100%;border-collapse:collapse;font-size:.85rem}
+.asset-report__table th,.asset-report__table td{padding:12px 10px;border-bottom:1px solid #eef0ee;text-align:left;white-space:nowrap}
+.asset-report__table thead th{color:var(--color-muted);font-size:.76rem;font-weight:700}
+.asset-report__table td:nth-child(2),.asset-report__table th:nth-child(2){text-align:center}
+.asset-report__table td:last-child,.asset-report__table th:last-child{text-align:right}
+.asset-report__table tfoot th{border-top:1px solid #dce5de;border-bottom:0;color:var(--color-primary-dark);font-weight:750}
+.asset-report__footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;border:1px solid var(--color-border);border-radius:14px;background:#fff}
+.asset-report__footer p{max-width:680px;margin:0;color:var(--color-muted);font-size:.82rem;line-height:1.55}
+@media(max-width:700px){.asset-report__metrics{grid-template-columns:1fr}.asset-report__panel{padding:17px}.asset-report__table{font-size:.8rem}}
