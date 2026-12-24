@@ -107,5 +107,5 @@
 .navigation-item--danger:hover,.navigation-item--danger:focus-visible{color:#a32118;background:#fff1f0}
 .navigation-menu__divider{height:1px;margin:8px 2px;background:#eef0ee}
 body.navigation-open{overflow:hidden}
-@media(max-width:600px){.site-header{--header-height:64px}.site-header__inner{min-height:var(--header-height)}.menu-toggle{width:42px;height:42px}.navigation-sidebar{width:min(320px,86vw)}}
+@media(max-width:600px){.site-header{--header-height:64px}.site-header__inner{min-height:var(--header-height)}.menu-toggle{width:42px;height:42px}.navigation-layer{top:64px}.navigation-sidebar{width:min(320px,86vw)}}
 @media(prefers-reduced-motion:reduce){.menu-toggle span,.navigation-backdrop,.navigation-sidebar{transition:none}}
