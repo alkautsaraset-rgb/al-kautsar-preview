@@ -17,13 +17,6 @@ function renderApplicationShell() {
   header.className = "site-header";
   header.innerHTML = `
     <div class="site-header__inner">
-      <a class="site-brand" href="./" aria-label="Al-Kautsar, beranda">
-        <span class="site-brand__mark" aria-hidden="true">AK</span>
-        <span class="site-brand__text">
-          <span class="site-brand__name">Al-Kautsar</span>
-          <span class="site-brand__caption">Manajemen Aset Masjid</span>
-        </span>
-      </a>
       <button
         class="menu-toggle"
         id="menu-toggle"
@@ -34,6 +27,13 @@ function renderApplicationShell() {
       >
         <span></span><span></span><span></span>
       </button>
+      <a class="site-brand" href="./" aria-label="Al-Kautsar, beranda">
+        <span class="site-brand__mark" aria-hidden="true">AK</span>
+        <span class="site-brand__text">
+          <span class="site-brand__name">Al-Kautsar</span>
+          <span class="site-brand__caption">Manajemen Aset Masjid</span>
+        </span>
+      </a>
     </div>
   `;
 
