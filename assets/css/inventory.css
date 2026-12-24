@@ -72,3 +72,40 @@
 .button--danger{border-color:#f0c5c2;color:#a32118;background:#fff}
 .button--danger:hover{background:#fff4f2}
 .asset-card__action:disabled{opacity:.6;cursor:wait}
+
+
+/* Sidebar navigasi dengan hamburger / hide mode */
+.site-header{position:relative;z-index:110;--header-height:76px}
+.site-header__inner{min-height:var(--header-height)}
+.menu-toggle{display:grid;width:44px;height:44px;align-content:center;justify-items:center;gap:5px;padding:9px;border:1px solid #ffffff55;border-radius:11px;color:#fff;background:transparent;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.menu-toggle:hover,.menu-toggle:focus-visible{border-color:#ffffffa6;background:#ffffff18}
+.menu-toggle span{display:block;width:21px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s ease,opacity .2s ease}
+.menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
+.navigation-layer{position:fixed;z-index:105;inset:var(--header-height,76px) 0 0;visibility:hidden;pointer-events:none}
+.navigation-layer.is-open{visibility:visible;pointer-events:auto}
+.navigation-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgb(15 23 42 / 48%);opacity:0;cursor:pointer;transition:opacity .22s ease}
+.navigation-layer.is-open .navigation-backdrop{opacity:1}
+.navigation-sidebar{position:absolute;top:0;bottom:0;left:0;width:min(320px,88vw);padding:22px 18px;overflow-y:auto;border-right:1px solid var(--color-border);background:#fff;box-shadow:12px 0 35px rgb(15 23 42 / 12%);transform:translateX(-105%);transition:transform .24s ease}
+.navigation-layer.is-open .navigation-sidebar{transform:translateX(0)}
+.navigation-sidebar__heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 19px;border-bottom:1px solid #eef0ee}
+.navigation-sidebar__eyebrow{margin:0 0 4px;color:#8a6a13;font-size:.7rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.navigation-sidebar__heading h2{margin:0;color:var(--color-primary-dark);font-size:1.12rem}
+.navigation-close{display:grid;width:36px;height:36px;place-items:center;border:1px solid var(--color-border);border-radius:9px;color:#475569;background:#fff;font-size:1.5rem;line-height:1}
+.navigation-menu{display:grid;gap:7px;padding-top:17px}
+.navigation-user{display:flex;align-items:center;gap:11px;margin:0 0 10px;padding:12px;border:1px solid #e1ebe3;border-radius:12px;background:#f3f7f3}
+.navigation-user__avatar{display:grid;width:37px;height:37px;place-items:center;border-radius:50%;color:#fff;background:var(--color-primary);font-weight:750}
+.navigation-user strong,.navigation-user small{display:block}
+.navigation-user strong{color:#243b2c;font-size:.85rem}
+.navigation-user small{max-width:210px;margin-top:3px;overflow:hidden;color:var(--color-muted);font-size:.77rem;text-overflow:ellipsis;white-space:nowrap}
+.navigation-item{display:flex;min-height:46px;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;color:#334155;background:transparent;font-size:.9rem;font-weight:600;text-align:left;cursor:pointer;transition:color .16s ease,background .16s ease}
+.navigation-item:hover,.navigation-item:focus-visible{color:var(--color-primary);background:#edf5ef;outline:none}
+.navigation-item__icon{display:grid;width:25px;place-items:center;color:var(--color-primary);font-size:1.15rem}
+.navigation-item--danger{color:#a32118}
+.navigation-item--danger .navigation-item__icon{color:#a32118}
+.navigation-item--danger:hover,.navigation-item--danger:focus-visible{color:#a32118;background:#fff1f0}
+.navigation-menu__divider{height:1px;margin:8px 2px;background:#eef0ee}
+body.navigation-open{overflow:hidden}
+@media(max-width:600px){.site-header{--header-height:64px}.site-header__inner{min-height:var(--header-height)}.menu-toggle{width:42px;height:42px}.navigation-sidebar{width:min(320px,86vw)}}
+@media(prefers-reduced-motion:reduce){.menu-toggle span,.navigation-backdrop,.navigation-sidebar{transition:none}}
