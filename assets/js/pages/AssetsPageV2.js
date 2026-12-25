@@ -221,7 +221,15 @@ export async function renderAssetsPage() {
         if (getAdminSession()) downloadAssetsXlsx(assets, categories);
       });
       panel.querySelector("#inventory-export-pdf")?.addEventListener("click", () => {
-        if (getAdminSession()) window.print();
+        if (!getAdminSession()) return;
+        const previousState = { ...state };
+        state.search = ""; state.category = "all"; state.condition = "all"; state.location = "all";
+        renderList();
+        window.addEventListener("afterprint", () => {
+          Object.assign(state, previousState);
+          renderList();
+        }, { once: true });
+        window.print();
       });
       panel.querySelector("#asset-search")?.addEventListener("input", (event) => {
         state.search = event.target.value;
