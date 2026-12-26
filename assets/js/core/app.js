@@ -2,6 +2,7 @@ import { renderAssetsPage } from "../pages/AssetsPageV2.js";
 import { renderAdminAssetFormPage } from "../pages/AdminAssetFormPageV2.js";
 import { openLoginDialog } from "../pages/LoginPage.js";
 import { getAdminSession, logoutAdmin } from "../services/AuthService.js";
+import { renderAdminContentDashboard } from "../pages/AdminContentDashboard.js";
 
 const NAV_ITEMS = [
   { id: "home", label: "Beranda", icon: "⌂", ready: false },
@@ -62,8 +63,10 @@ function renderApplicationShell() {
 
   renderSidebarMenu();
   renderHeaderActions();
-  renderAssetsPage();
+  if (getAdminSession()) renderAdminContentDashboard();
+  else renderAssetsPage();
 
+  window.addEventListener("alkautsar:show-admin-dashboard", renderAdminContentDashboard);
   window.addEventListener("alkautsar:show-inventory", renderAssetsPage);
   window.addEventListener("alkautsar:show-add-asset", () => renderAdminAssetFormPage());
   window.addEventListener("alkautsar:edit-asset", (event) => renderAdminAssetFormPage(event.detail?.assetId));
@@ -80,7 +83,7 @@ function renderHeaderActions() {
       openLoginDialog(() => {
         renderHeaderActions();
         renderSidebarMenu();
-        renderAssetsPage();
+        renderAdminContentDashboard();
       });
     });
     return;
